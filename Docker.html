@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do List Application</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        p {
+            text-align: center;
+            color: gray;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f1f1;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            gap: 8px;
+        }
+
+        li.completed span {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .status {
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 5px;
+            text-decoration: none;
+        }
+
+        .completed-status {
+            color: green;
+        }
+
+        .pending-status {
+            color: orange;
+        }
+
+        .task-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .complete {
+            background: green;
+        }
+
+        .delete {
+            background: red;
+        }
+
+        #taskCount {
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>My To-Do List</h1>
+        <p>Organize Your Daily Tasks</p>
+
+        <div class="input-section">
+
+            <input type="text" id="taskInput"
+                   placeholder="Enter your task">
+
+            <button onclick="addTask()">Add</button>
+
+        </div>
+
+        <ul id="taskList"></ul>
+
+        <p id="taskCount">Total Tasks: 0</p>
+
+    </div>
+
+    <script>
+
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function displayTasks() {
+
+            let taskList = document.getElementById("taskList");
+
+            taskList.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+
+                let li = document.createElement("li");
+
+                if (task.completed) {
+                    li.classList.add("completed");
+                }
+
+                let span = document.createElement("span");
+
+                span.textContent = task.name;
+
+                let status = document.createElement("small");
+
+                status.textContent = task.completed
+                    ? " (Completed)"
+                    : " (Pending)";
+
+                status.className = task.completed
+                    ? "status completed-status"
+                    : "status pending-status";
+
+                span.appendChild(status);
+
+                let buttons = document.createElement("div");
+
+                buttons.className = "task-buttons";
+
+                let completeBtn = document.createElement("button");
+
+                completeBtn.textContent =
+                    task.completed ? "Undo" : "Done";
+
+                completeBtn.className = "complete";
+
+                completeBtn.onclick = function() {
+                    completeTask(index);
+                };
+
+                let deleteBtn = document.createElement("button");
+
+                deleteBtn.textContent = "Delete";
+
+                deleteBtn.className = "delete";
+
+                deleteBtn.onclick = function() {
+                    deleteTask(index);
+                };
+
+                buttons.appendChild(completeBtn);
+
+                buttons.appendChild(deleteBtn);
+
+                li.appendChild(span);
+
+                li.appendChild(buttons);
+
+                taskList.appendChild(li);
+
+            });
+
+            document.getElementById("taskCount").textContent =
+                "Total Tasks: " + tasks.length;
+
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+
+        }
+
+        function addTask() {
+
+            let input = document.getElementById("taskInput");
+
+            let taskName = input.value.trim();
+
+            if (taskName === "") {
+
+                alert("Please enter a task!");
+
+                return;
+
+            }
+
+            tasks.push({
+                name: taskName,
+                completed: false
+            });
+
+            input.value = "";
+
+            displayTasks();
+
+        }
+
+        function completeTask(index) {
+
+            tasks[index].completed = !tasks[index].completed;
+
+            displayTasks();
+
+        }
+
+        function deleteTask(index) {
+
+            tasks.splice(index, 1);
+
+            displayTasks();
+
+        }
+
+        document.getElementById("taskInput")
+            .addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+                    addTask();
+                }
+
+            });
+
+        displayTasks();
+
+    </script>
+
+</body>
+</html>
